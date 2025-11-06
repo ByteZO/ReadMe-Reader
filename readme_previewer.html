@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GitHub-style Markdown README previewer with drag-and-drop upload and live rendering. Clean. Accurate. Fast.">
+  <meta name="keywords" content="markdown preview, README generator, GitHub style, markdown renderer, README previewer, online markdown viewer, HTML markdown, README UI">
+  <meta name="author" content="README Preview Tool">
+  <meta property="og:title" content="GitHub-Style README Previewer">
+  <meta property="og:description" content="Upload or paste markdown to preview it instantly with GitHub-style rendering.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/favicon.ico">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GitHub-Style README Previewer">
+  <meta name="twitter:description" content="Instant markdown previews with GitHub theme.">
+  <style>
+    body{margin:0;font-family:Inter,Arial;background:#0d1117;color:#c9d1d9;padding:20px;font-size:18px}
+    .box{max-width:1000px;margin:auto;background:#161b22;padding:20px;border-radius:8px;color:#c9d1d9}
+    .input-zone{border:2px dashed #30363d;padding:20px;text-align:center;border-radius:6px;cursor:pointer;color:#c9d1d9;background:#0d1117}
+    #preview{margin-top:20px;padding:20px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:auto;max-height:80vh}
+    .markdown-body{color:#c9d1d9}
+    .markdown-body h1,.markdown-body h2,.markdown-body h3{border-color:#30363d;color:#c9d1d9}
+    .markdown-body code{background:#161b22;color:#c9d1d9}
+    .markdown-body pre{background:#161b22 !important;color:#c9d1d9 !important;border:1px solid #30363d}
+    button{background:#238636;color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer}
+    button:hover{background:#2ea043}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>README Preview</h2>
+    <p>Upload or paste markdown. Simple. Clean. GitHub-style.</p>
+
+    <label class="input-zone" for="fileInput">Click or Drag README.md Here</label>
+    <input id="fileInput" type="file" accept=".md,.markdown" style="display:none" />
+
+    <button id="pasteBtn" style="margin-top:10px">Paste markdown</button>
+
+    <div id="preview" class="markdown-body"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const preview = document.getElementById('preview');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const zone = document.querySelector('.input-zone');
+
+    marked.setOptions({gfm:true,headerIds:true,mangle:false});
+
+    function render(md){
+      const html = marked.parse(md);
+      const clean = DOMPurify.sanitize(html);
+      preview.innerHTML = clean;
+      preview.querySelectorAll('pre code').forEach(el=>hljs.highlightElement(el));
+    }
+
+    fileInput.addEventListener('change',e=>{
+      const f=e.target.files[0]; if(f) f.text().then(render);
+    });
+
+    zone.addEventListener('dragover',e=>{e.preventDefault();});
+    zone.addEventListener('drop',e=>{
+      e.preventDefault();
+      const f=e.dataTransfer.files[0]; if(f) f.text().then(render);
+    });
+
+    pasteBtn.addEventListener('click',async ()=>{
+      const t=await navigator.clipboard.readText().catch(()=>"");
+      if(t) render(t);
+      else{
+        const m=prompt('Paste markdown'); if(m) render(m);
+      }
+    });
+
+    render('# Ready');
+  </script>
+</body>
+</html>
